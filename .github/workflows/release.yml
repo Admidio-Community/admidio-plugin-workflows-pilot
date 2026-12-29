@@ -1,0 +1,21 @@
+# EN: Only the explicitly named synthetic prerelease tag is accepted.
+# DE: Nur der ausdrücklich benannte synthetische Vorabversions-Tag wird akzeptiert.
+name: Test prerelease / Test-Vorabversion
+on:
+  push:
+    tags: ['v0.1.0-rc.1']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.ref == 'refs/tags/v0.1.0-rc.1' && github.repository == 'Admidio-Community/admidio-plugin-workflows-pilot'
+    permissions:
+      contents: write
+    uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-release.yml@c827d85a32b51806347d0ddd3626f5cf5d547cd9
+    with:
+      plugin-name: synthetic-pilot
+      release-title: 'TEST ONLY / NUR TEST – Synthetic workflow pilot'
+      version-constant: 'src/Probe.php:FIXTURE_VERSION'
+      install-note-de: 'ACHTUNG: Synthetisches Testpaket, NICHT installieren.'
+      install-note-en: 'WARNING: Synthetic test package, DO NOT install.'
