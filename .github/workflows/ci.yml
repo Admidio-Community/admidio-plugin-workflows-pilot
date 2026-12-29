@@ -1,0 +1,20 @@
+# EN: Independent caller on branch pushes, no release side effects.
+# DE: Unabhängiger Aufrufer bei Branch-Push, ohne Release-Nebenwirkungen.
+name: Pilot CI / Pilot-CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  php:
+    uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-php-check.yml@c827d85a32b51806347d0ddd3626f5cf5d547cd9
+  code:
+    uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-code-check.yml@c827d85a32b51806347d0ddd3626f5cf5d547cd9
+    with:
+      admidio-ref: ac0a608ec649d50b4ab75b6f9df2426a50e6b62d
+  security:
+    uses: Admidio-Community/admidio-plugin-workflows/.github/workflows/plugin-security-scan.yml@c827d85a32b51806347d0ddd3626f5cf5d547cd9
+    with:
+      semgrep-blocking: true
