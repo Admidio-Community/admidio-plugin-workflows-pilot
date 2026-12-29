@@ -1,0 +1,27 @@
+# EN: One-time, manually triggered tag creation and dispatch of the isolated release.
+# DE: Einmalige, manuell ausgelöste Tag-Erstellung und Start des isolierten Releases.
+name: Prepare test tag / Test-Tag vorbereiten
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.repository == 'Admidio-Community/admidio-plugin-workflows-pilot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Create immutable pilot tag and dispatch / Pilot-Tag erstellen und Workflow starten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == 'Admidio-Community/admidio-plugin-workflows-pilot' ]]
+          ref='refs/tags/v0.1.0-rc.1'
+          # EN: Creation fails if tag already exists; never move or delete a tag.
+          # DE: Erstellung scheitert bei vorhandenem Tag; nie einen Tag verschieben oder löschen.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="$ref" -f sha="$GITHUB_SHA"
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref v0.1.0-rc.1
